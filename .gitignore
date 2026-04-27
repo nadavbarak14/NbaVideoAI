@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Next.js
+node_modules/
+.next/
+out/
+
+# State and cache (runtime data, not code)
+state/*.json
+state/queries/
+cache/*
+!cache/.gitkeep
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
