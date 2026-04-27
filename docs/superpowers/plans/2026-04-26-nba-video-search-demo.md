@@ -6,7 +6,7 @@
 
 **Architecture:** Two processes. Python skill is invoked on-demand by Claude Code, hits public NBA endpoints (via `nba_api`) and balldontlie, writes `state/current.json`. Next.js dev server reads that file and refreshes the UI via SSE on file change. No backend HTTP service.
 
-**Tech Stack:** Python 3.11, `nba_api`, `pydantic` v2, `pytest`. Next.js 16 (App Router) + TypeScript + Tailwind v4 + shadcn/ui. Node 20+.
+**Tech Stack:** Python 3.10+ (env-pinned), `nba_api`, `pydantic` v2, `pytest`. Next.js 16 (App Router) + TypeScript + Tailwind v4 + shadcn/ui. Node 20+.
 
 **Spec reference:** `docs/superpowers/specs/2026-04-26-nba-video-search-demo-design.md`. Read the spec before starting; this plan implements it but doesn't restate every rationale.
 
@@ -105,7 +105,7 @@ NbaVideoAI/
 [project]
 name = "nba-video-search"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 dependencies = [
   "nba_api>=1.10.0",
   "pydantic>=2.7.0",
