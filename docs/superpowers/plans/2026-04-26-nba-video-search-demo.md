@@ -474,11 +474,12 @@ def test_video_details_params_basic():
         "season_type": "Regular Season",
     }).normalized()
     params = to_video_details_params(f, player_id=2544, team_id=0, vs_team_id=0)
-    assert params["PlayerID"] == 2544
-    assert params["TeamID"] == 0
-    assert params["Season"] == "2025-26"
-    assert params["SeasonType"] == "Regular Season"
-    assert params["ContextMeasure"] == "FG3M"
+    assert params["player_id"] == 2544
+    assert params["team_id"] == 0
+    assert params["opponent_team_id"] == 0
+    assert params["season"] == "2025-26"
+    assert params["season_type_all_star"] == "Regular Season"
+    assert params["context_measure_detailed"] == "FG3M"
 
 def test_video_details_params_clutch():
     f = FilterDict.model_validate({
@@ -488,9 +489,9 @@ def test_video_details_params_clutch():
         "ahead_behind": "Behind or Tied",
     }).normalized()
     params = to_video_details_params(f, player_id=2544, team_id=0, vs_team_id=0)
-    assert params["ClutchTime"] == "Last 5 Min"
-    assert params["AheadBehind"] == "Behind or Tied"
-    assert params["ContextMeasure"] == "TOV"
+    assert params["clutch_time_nullable"] == "Last 5 Min"
+    assert params["ahead_behind_nullable"] == "Behind or Tied"
+    assert params["context_measure_detailed"] == "TOV"
 
 def test_video_details_params_drops_postfilter_only_keys():
     f = FilterDict.model_validate({
@@ -504,55 +505,86 @@ def test_video_details_params_drops_postfilter_only_keys():
     assert "tov_subtype" not in params
     assert "on_court_teammates" not in params
     assert "and_one" not in params
+
+def test_video_details_params_period_pushdown():
+    f = FilterDict.model_validate({"player": "X", "period": 4}).normalized()
+    params = to_video_details_params(f, player_id=1, team_id=0, vs_team_id=0)
+    assert params["period"] == 4
+
+def test_video_details_params_period_OT_not_pushed():
+    f = FilterDict.model_validate({"player": "X", "period": "OT"}).normalized()
+    params = to_video_details_params(f, player_id=1, team_id=0, vs_team_id=0)
+    assert "period" not in params
+
+def test_video_details_params_multi_event_not_pushed():
+    f = FilterDict.model_validate({"player": "X", "event_type": ["FGM","FGA"]}).normalized()
+    params = to_video_details_params(f, player_id=1, team_id=0, vs_team_id=0)
+    assert "context_measure_detailed" not in params
+
+def test_video_details_params_is_splattable():
+    """Smoke test: kwargs dict must be valid for VideoDetailsAsset(**params)."""
+    import inspect
+    from nba_api.stats.endpoints.videodetailsasset import VideoDetailsAsset
+    valid = set(inspect.signature(VideoDetailsAsset.__init__).parameters.keys())
+    f = FilterDict.model_validate({
+        "player": "X", "event_type": "FG3M", "clutch": "Last 5 Min",
+        "ahead_behind": "Behind or Tied", "outcome": "W", "location": "Home",
+        "date_from": "2026-01-01", "date_to": "2026-04-01", "last_n_games": 10,
+        "game_id": "0022500001", "point_diff_max": 5, "game_segment": "First Half",
+        "period": 4,
+    }).normalized()
+    params = to_video_details_params(f, player_id=1, team_id=2, vs_team_id=3)
+    assert not (set(params.keys()) - valid)
 ```
 
 - [ ] **Step 2: Run, expect failures**
 
 - [ ] **Step 3: Implement the mapper**
 
+The mapper emits **only** the kwargs that derive from FilterDict, using the snake_case names accepted by `VideoDetailsAsset.__init__` (verified via `inspect.signature`). The constructor's defaults cover everything else, so we don't need to repeat them. Nullable params use the `_nullable` suffix per the constructor signature.
+
 ```python
 # lib/filters.py — append at module level
 def to_video_details_params(f: FilterDict, *, player_id: int, team_id: int,
                              vs_team_id: int) -> dict:
     """Build kwargs for nba_api.stats.endpoints.VideoDetailsAsset.
-    Only fields the endpoint natively supports get pushed down."""
+
+    Only fields that map cleanly to the endpoint's native parameters are pushed
+    down; everything else stays in FilterDict for post-filtering (Phase 4).
+    Multi-value event_type/period are emitted as no-filter so the caller can
+    fan out and merge.
+    """
     p: dict = {
-        "PlayerID": player_id,
-        "TeamID": team_id,
-        "Season": f.season,
-        "SeasonType": f.season_type,
-        "OpponentTeamID": vs_team_id,
-        "VsConference": "",
-        "VsDivision": "",
-        "Outcome": f.outcome or "",
-        "Location": f.location or "",
-        "DateFrom": f.date_from or "",
-        "DateTo": f.date_to or "",
-        "Month": 0,
-        "LastNGames": f.last_n_games or 0,
-        "Period": 0,
-        "GameID": f.game_id or "",
-        "ClutchTime": f.clutch or "",
-        "AheadBehind": f.ahead_behind or "",
-        "PointDiff": f.point_diff_max or 0,
-        "RangeType": 0,
-        "StartPeriod": 0,
-        "EndPeriod": 0,
-        "StartRange": 0,
-        "EndRange": 0,
-        "ContextFilter": "",
-        "ContextMeasure": "",
-        "PlayerPosition": "",
-        "RookieYear": "",
-        "GameSegment": f.game_segment or "",
-        "SeasonSegment": "",
-        "LeagueID": "00",
-        "Position": "",
+        "player_id": player_id,
+        "team_id": team_id,
+        "opponent_team_id": vs_team_id,
+        "season": f.season,
+        "season_type_all_star": f.season_type,
     }
     if f.event_type and len(f.event_type) == 1:
-        p["ContextMeasure"] = f.event_type[0]
+        p["context_measure_detailed"] = f.event_type[0]
     if f.period and len(f.period) == 1 and isinstance(f.period[0], int):
-        p["Period"] = f.period[0]
+        p["period"] = f.period[0]
+    if f.last_n_games is not None:
+        p["last_n_games"] = f.last_n_games
+    if f.outcome is not None:
+        p["outcome_nullable"] = f.outcome
+    if f.location is not None:
+        p["location_nullable"] = f.location
+    if f.date_from is not None:
+        p["date_from_nullable"] = f.date_from
+    if f.date_to is not None:
+        p["date_to_nullable"] = f.date_to
+    if f.game_id is not None:
+        p["game_id_nullable"] = f.game_id
+    if f.clutch is not None:
+        p["clutch_time_nullable"] = f.clutch
+    if f.ahead_behind is not None:
+        p["ahead_behind_nullable"] = f.ahead_behind
+    if f.point_diff_max is not None:
+        p["point_diff_nullable"] = f.point_diff_max
+    if f.game_segment is not None:
+        p["game_segment_nullable"] = f.game_segment
     return p
 ```
 
