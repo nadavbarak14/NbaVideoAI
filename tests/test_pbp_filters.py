@@ -23,3 +23,49 @@ def test_shot_action_layup():
 def test_shot_action_floater():
     assert matches_shot_action("Floating Jump Shot", "floater")
     assert matches_shot_action("Driving Floating Jump Shot", "floater")
+
+from lib.pbp_filters import is_and_one, tag_possession_context
+
+def test_is_and_one_made_fg_then_shooting_foul_then_made_ft():
+    actions = [
+        {"actionNumber": 100, "actionType": "Made Shot", "personId": 2544,
+         "teamId": 1610612747, "description": "James 24' 3PT",
+         "shotResult": "Made", "isFieldGoal": 1, "scoreHome": 10, "scoreAway": 8},
+        {"actionNumber": 101, "actionType": "Foul", "subType": "Shooting",
+         "teamId": 1610612744, "description": "Foul: Curry"},
+        {"actionNumber": 102, "actionType": "Free Throw",
+         "personId": 2544, "shotResult": "Made", "description": "James FT 1 of 1"},
+    ]
+    assert is_and_one(actions, action_number=100)
+
+def test_is_not_and_one_when_ft_missed():
+    actions = [
+        {"actionNumber": 100, "actionType": "Made Shot", "personId": 2544,
+         "teamId": 1610612747, "shotResult": "Made", "isFieldGoal": 1},
+        {"actionNumber": 101, "actionType": "Foul", "subType": "Shooting",
+         "teamId": 1610612744},
+        {"actionNumber": 102, "actionType": "Free Throw",
+         "personId": 2544, "shotResult": "Missed"},
+    ]
+    assert not is_and_one(actions, action_number=100)
+
+def test_tag_possession_off_turnover():
+    actions = [
+        {"actionNumber": 50, "actionType": "Turnover", "teamId": 1610612747},
+        {"actionNumber": 51, "actionType": "Made Shot", "teamId": 1610612744,
+         "isFieldGoal": 1},
+    ]
+    tag = tag_possession_context(actions, action_number=51)
+    assert tag["off_turnover"] is True
+    assert tag["second_chance"] is False
+
+def test_tag_possession_second_chance():
+    actions = [
+        {"actionNumber": 60, "actionType": "Missed Shot", "teamId": 1610612747},
+        {"actionNumber": 61, "actionType": "Rebound", "teamId": 1610612747,
+         "subType": "offensive"},
+        {"actionNumber": 62, "actionType": "Made Shot", "teamId": 1610612747,
+         "isFieldGoal": 1},
+    ]
+    tag = tag_possession_context(actions, action_number=62)
+    assert tag["second_chance"] is True
