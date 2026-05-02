@@ -128,3 +128,8 @@
     @apply font-sans;
   }
 }
+
+/* tabular numerals for stat panels */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
