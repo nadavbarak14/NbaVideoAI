@@ -103,42 +103,41 @@ class FilterDict(BaseModel):
 def to_video_details_params(f: FilterDict, *, player_id: int, team_id: int,
                              vs_team_id: int) -> dict:
     """Build kwargs for nba_api.stats.endpoints.VideoDetailsAsset.
-    Only fields the endpoint natively supports get pushed down."""
+
+    Only fields that map cleanly to the endpoint's native parameters are pushed
+    down; everything else stays in FilterDict for post-filtering (Phase 4).
+    Multi-value event_type/period are emitted as no-filter so the caller can
+    fan out and merge.
+    """
     p: dict = {
-        "PlayerID": player_id,
-        "TeamID": team_id,
-        "Season": f.season,
-        "SeasonType": f.season_type,
-        "OpponentTeamID": vs_team_id,
-        "VsConference": "",
-        "VsDivision": "",
-        "Outcome": f.outcome or "",
-        "Location": f.location or "",
-        "DateFrom": f.date_from or "",
-        "DateTo": f.date_to or "",
-        "Month": 0,
-        "LastNGames": f.last_n_games or 0,
-        "Period": 0,
-        "GameID": f.game_id or "",
-        "ClutchTime": f.clutch or "",
-        "AheadBehind": f.ahead_behind or "",
-        "PointDiff": f.point_diff_max or 0,
-        "RangeType": 0,
-        "StartPeriod": 0,
-        "EndPeriod": 0,
-        "StartRange": 0,
-        "EndRange": 0,
-        "ContextFilter": "",
-        "ContextMeasure": "",
-        "PlayerPosition": "",
-        "RookieYear": "",
-        "GameSegment": f.game_segment or "",
-        "SeasonSegment": "",
-        "LeagueID": "00",
-        "Position": "",
+        "player_id": player_id,
+        "team_id": team_id,
+        "opponent_team_id": vs_team_id,
+        "season": f.season,
+        "season_type_all_star": f.season_type,
     }
     if f.event_type and len(f.event_type) == 1:
-        p["ContextMeasure"] = f.event_type[0]
+        p["context_measure_detailed"] = f.event_type[0]
     if f.period and len(f.period) == 1 and isinstance(f.period[0], int):
-        p["Period"] = f.period[0]
+        p["period"] = f.period[0]
+    if f.last_n_games is not None:
+        p["last_n_games"] = f.last_n_games
+    if f.outcome is not None:
+        p["outcome_nullable"] = f.outcome
+    if f.location is not None:
+        p["location_nullable"] = f.location
+    if f.date_from is not None:
+        p["date_from_nullable"] = f.date_from
+    if f.date_to is not None:
+        p["date_to_nullable"] = f.date_to
+    if f.game_id is not None:
+        p["game_id_nullable"] = f.game_id
+    if f.clutch is not None:
+        p["clutch_time_nullable"] = f.clutch
+    if f.ahead_behind is not None:
+        p["ahead_behind_nullable"] = f.ahead_behind
+    if f.point_diff_max is not None:
+        p["point_diff_nullable"] = f.point_diff_max
+    if f.game_segment is not None:
+        p["game_segment_nullable"] = f.game_segment
     return p
