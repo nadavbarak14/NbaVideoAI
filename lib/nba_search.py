@@ -59,7 +59,10 @@ def _post_filter(plays, f, *, lineup_indexes, home_tids, target_team_id,
     return out
 
 
-def run_search(filter_in: dict, *, state_root: Optional[Path] = None) -> None:
+def compute_payload(filter_in: dict) -> dict:
+    """Run the full pipeline up to the payload dict, without writing to disk.
+    Caller decides what to do with it (write_state for the single-side case,
+    or compose into a split payload)."""
     f = FilterDict.model_validate(filter_in).normalized()
 
     player_id   = resolve_player(f.player) if f.player else 0
@@ -131,30 +134,35 @@ def run_search(filter_in: dict, *, state_root: Optional[Path] = None) -> None:
         "plays": [{k: v for k, v in p.items() if not k.startswith("_")} for p in plays],
         "highlighted": plays[0]["event_id"] if plays else None,
     }
+    return payload
 
-    if f.split_by:
-        inverted = invert_split(f.split_by)
-        base_dict = filter_in | f.split_by
+
+def run_search(filter_in: dict, *, state_root: Optional[Path] = None) -> None:
+    f_check = FilterDict.model_validate(filter_in).normalized()
+    if f_check.split_by:
+        inverted = invert_split(f_check.split_by)
+        base_dict = filter_in | f_check.split_by
         invert_dict = filter_in | inverted
         for d in (base_dict, invert_dict):
             d.pop("split_by", None)
-        side_a = _run_for_split(base_dict)
-        side_b = _run_for_split(invert_dict)
+        side_a = compute_payload(base_dict)
+        side_b = compute_payload(invert_dict)
         payload = {
             "view": "split",
-            "title": _build_title(f),
-            "filters": f.model_dump(exclude_none=True),
+            "title": _build_title(f_check),
+            "filters": f_check.model_dump(exclude_none=True),
             "panels": [
-                {"label": _label_split(f.split_by), **side_a},
-                {"label": _label_split(inverted),    **side_b},
+                {"label": _label_split(f_check.split_by),
+                 "answer": side_a["answer"],
+                 "plays":  side_a["plays"]},
+                {"label": _label_split(inverted),
+                 "answer": side_b["answer"],
+                 "plays":  side_b["plays"]},
             ],
         }
-
+    else:
+        payload = compute_payload(filter_in)
     write_state(payload, state_root=state_root)
-
-
-def _run_for_split(filter_in: dict) -> dict:
-    raise NotImplementedError("filled in Task 10.2")
 
 
 def _label_split(split: dict) -> str:
