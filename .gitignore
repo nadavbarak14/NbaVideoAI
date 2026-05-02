@@ -15,6 +15,9 @@ state/queries/
 cache/*
 !cache/.gitkeep
 
+# Local symlinks to external resources (machine-specific)
+.claude/shared-skills
+
 # Editor / OS
 .DS_Store
 .vscode/
