@@ -89,3 +89,12 @@ class FilterDict(BaseModel):
     limit: int = 50
     order: Literal["chronological","recency","random"] = "recency"
     split_by: Optional[dict] = None
+
+    def normalized(self) -> "FilterDict":
+        d = self.model_dump()
+        for key in ("event_type","shot_zone","shot_action","tov_subtype",
+                    "foul_subtype","period"):
+            v = d.get(key)
+            if v is not None and not isinstance(v, list):
+                d[key] = [v]
+        return FilterDict.model_construct(**d)
