@@ -155,3 +155,57 @@ def build_lineup_index(
             last = anum
 
     return LineupIndex(by_action=by_action, last_action=last)
+
+
+# ---------------------------------------------------------------------------
+# BoxScoreTraditionalV3 helpers (Task 4.3)
+# ---------------------------------------------------------------------------
+import json
+from pathlib import Path
+from nba_api.stats.endpoints import BoxScoreTraditionalV3
+from lib.api import call_with_retry
+
+_BOX_CACHE = Path("cache/boxscore")
+
+
+def _fetch_boxscore(game_id: str) -> dict:
+    return call_with_retry(lambda: BoxScoreTraditionalV3(game_id=game_id).get_dict())
+
+
+def _load_boxscore(game_id: str) -> dict:
+    """Cache-aware wrapper around _fetch_boxscore. Atomic write."""
+    _BOX_CACHE.mkdir(parents=True, exist_ok=True)
+    cache = _BOX_CACHE / f"{game_id}.json"
+    if cache.exists():
+        return json.loads(cache.read_text())
+    data = _fetch_boxscore(game_id)
+    tmp = cache.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data))
+    tmp.replace(cache)
+    return data
+
+
+def fetch_starters(game_id: str) -> tuple[set[int], set[int]]:
+    """Return (home_starters, away_starters) — sets of personIds.
+
+    Heuristic: starters are players with non-empty ``position`` field
+    (e.g., "G", "F", "C"). Bench players have position="".
+    """
+    data = _load_boxscore(game_id)
+    box = data["boxScoreTraditional"]
+    home = {p["personId"] for p in box["homeTeam"]["players"] if p.get("position")}
+    away = {p["personId"] for p in box["awayTeam"]["players"] if p.get("position")}
+    return home, away
+
+
+def fetch_rosters(game_id: str) -> tuple[dict[int, str], dict[int, str], int, int]:
+    """Return (home_roster, away_roster, home_team_id, away_team_id).
+
+    Each roster is {personId: familyName}. Used by build_lineup_index to
+    map IN-player names parsed from substitution descriptions back to IDs.
+    """
+    data = _load_boxscore(game_id)
+    box = data["boxScoreTraditional"]
+    home = {p["personId"]: p["familyName"] for p in box["homeTeam"]["players"]}
+    away = {p["personId"]: p["familyName"] for p in box["awayTeam"]["players"]}
+    return home, away, box["homeTeam"]["teamId"], box["awayTeam"]["teamId"]

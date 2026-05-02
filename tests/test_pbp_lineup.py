@@ -1,4 +1,4 @@
-from lib.pbp_lineup import build_lineup_index
+from lib.pbp_lineup import build_lineup_index, fetch_starters, fetch_rosters
 
 HOME_TEAM_ID = 1610612738
 AWAY_TEAM_ID = 1610612752
@@ -67,3 +67,31 @@ def test_lineup_size_invariant(load_fixture):
     for action_num, (home, away) in index.by_action.items():
         assert len(home) == 5, f"home lineup size {len(home)} at action {action_num}"
         assert len(away) == 5, f"away lineup size {len(away)} at action {action_num}"
+
+
+def test_fetch_starters(monkeypatch, load_fixture, tmp_path):
+    sample = load_fixture("boxscore_v3_sample.json")
+    monkeypatch.setattr("lib.pbp_lineup._fetch_boxscore", lambda gid: sample)
+    monkeypatch.setattr("lib.pbp_lineup._BOX_CACHE", tmp_path / "boxscore_starters")
+    home, away = fetch_starters("0022400061")
+    assert len(home) == 5
+    assert len(away) == 5
+    # known BOS starters
+    assert home == {1627759, 1628369, 201143, 1628401, 201950}
+    # known NYK starters
+    assert away == {1628384, 1628404, 1626157, 1628969, 1628973}
+
+
+def test_fetch_rosters(monkeypatch, load_fixture, tmp_path):
+    sample = load_fixture("boxscore_v3_sample.json")
+    monkeypatch.setattr("lib.pbp_lineup._fetch_boxscore", lambda gid: sample)
+    monkeypatch.setattr("lib.pbp_lineup._BOX_CACHE", tmp_path / "boxscore_rosters")
+    home_roster, away_roster, home_tid, away_tid = fetch_rosters("0022400061")
+    assert home_tid == 1610612738  # BOS
+    assert away_tid == 1610612752  # NYK
+    assert home_roster[1627759] == "Brown"  # Jaylen Brown
+    assert home_roster[1628369] == "Tatum"
+    assert away_roster[1626157] == "Towns"
+    assert away_roster[1628973] == "Brunson"
+    assert len(home_roster) == 13
+    assert len(away_roster) == 12
