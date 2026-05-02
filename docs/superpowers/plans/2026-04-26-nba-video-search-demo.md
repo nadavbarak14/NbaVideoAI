@@ -928,9 +928,13 @@ git commit -m "feat(pbp): fetch + on-disk cache for PlayByPlayV3"
 - Create: `lib/pbp_lineup.py`
 - Create: `tests/test_pbp_lineup.py`
 
-PBP v3 has substitution rows (`actionType == "Substitution"`) with `personId` (in) and a related `subType` indicating direction. We walk the events in order, maintaining a `set[int]` per team initialized from `BoxScoreTraditional.starters`. To avoid that extra fetch, we use a heuristic: the first 5 distinct `personId`s per team to appear (or be subbed out) are the starters. Better: use the official NBA `boxscoretraditionalv3` to read starters explicitly.
+**Reality check from inspecting real PlayByPlayV3 data:**
+- Substitution rows have `actionType="Substitution"`, `subType=""` (always empty), and `personId` is the OUT player only.
+- The IN player's last name is in `description` like `"SUB: Kornet FOR Holiday"`.
+- `pbp["game"]` only has `gameId`, `videoAvailable`, `actions` — no `homeTeamId`, so the caller must pass it.
+- Between-quarter lineup changes are NOT recorded as substitution events; we infer period starters from event participation.
 
-This task implements the explicit version.
+The implementation parses `description` to get the IN name, looks up the `personId` in the per-team roster (familyName → personId), and resets lineups at period boundaries.
 
 - [ ] **Step 1: Write the test**
 
