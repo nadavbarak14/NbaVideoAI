@@ -98,3 +98,47 @@ class FilterDict(BaseModel):
             if v is not None and not isinstance(v, list):
                 d[key] = [v]
         return FilterDict.model_construct(**d)
+
+
+def to_video_details_params(f: FilterDict, *, player_id: int, team_id: int,
+                             vs_team_id: int) -> dict:
+    """Build kwargs for nba_api.stats.endpoints.VideoDetailsAsset.
+    Only fields the endpoint natively supports get pushed down."""
+    p: dict = {
+        "PlayerID": player_id,
+        "TeamID": team_id,
+        "Season": f.season,
+        "SeasonType": f.season_type,
+        "OpponentTeamID": vs_team_id,
+        "VsConference": "",
+        "VsDivision": "",
+        "Outcome": f.outcome or "",
+        "Location": f.location or "",
+        "DateFrom": f.date_from or "",
+        "DateTo": f.date_to or "",
+        "Month": 0,
+        "LastNGames": f.last_n_games or 0,
+        "Period": 0,
+        "GameID": f.game_id or "",
+        "ClutchTime": f.clutch or "",
+        "AheadBehind": f.ahead_behind or "",
+        "PointDiff": f.point_diff_max or 0,
+        "RangeType": 0,
+        "StartPeriod": 0,
+        "EndPeriod": 0,
+        "StartRange": 0,
+        "EndRange": 0,
+        "ContextFilter": "",
+        "ContextMeasure": "",
+        "PlayerPosition": "",
+        "RookieYear": "",
+        "GameSegment": f.game_segment or "",
+        "SeasonSegment": "",
+        "LeagueID": "00",
+        "Position": "",
+    }
+    if f.event_type and len(f.event_type) == 1:
+        p["ContextMeasure"] = f.event_type[0]
+    if f.period and len(f.period) == 1 and isinstance(f.period[0], int):
+        p["Period"] = f.period[0]
+    return p
