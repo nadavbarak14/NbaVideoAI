@@ -24,11 +24,16 @@ def parse_video_details(raw: dict) -> list[dict]:
     out: list[dict] = []
     for play, meta in zip(play_rows, meta_rows):
         d = play if isinstance(play, dict) else dict(zip(play_headers, play))
+        y, m, day = d.get("y"), d.get("m"), d.get("d")
+        if y and m and day:
+            game_date = f"{y}-{str(m).zfill(2)}-{str(day).zfill(2)}"
+        else:
+            game_date = d.get("gd") or d.get("GAME_DATE") or ""
         out.append({
             "game_id":     str(d.get("gi") or d.get("GameID") or d.get("GAME_ID") or ""),
             "event_id":    int(d.get("ei") or d.get("EVENTNUM") or d.get("EVENT_ID") or 0),
             "description": d.get("dsc") or d.get("DESCRIPTION") or "",
-            "game_date":   d.get("gd")  or d.get("GAME_DATE")  or "",
+            "game_date":   game_date,
             "home":        d.get("ha")  or d.get("HOME") or "",
             "away":        d.get("va")  or d.get("AWAY") or "",
             "period":      d.get("p")   or d.get("PERIOD"),

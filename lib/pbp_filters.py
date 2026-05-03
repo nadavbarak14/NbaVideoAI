@@ -61,6 +61,61 @@ def matches_shot_action(action_type: str, action: Subtypes) -> bool:
     return _match(_SHOT_ACTION_PATTERNS, action_type, action)
 
 
+def classify_shot_area(*, x_legacy: int | float | None) -> str | None:
+    """Left/Center/Right side of the floor based on xLegacy sign.
+    Center band is |x| <= 50 (5ft). Negative x = left side from offensive view."""
+    if x_legacy is None:
+        return None
+    if x_legacy < -50:
+        return "Left"
+    if x_legacy > 50:
+        return "Right"
+    return "Center"
+
+
+def classify_shot_zone(*, x_legacy: int | float | None,
+                       y_legacy: int | float | None,
+                       shot_distance: int | float | None,
+                       shot_value: int | None) -> str | None:
+    """Return one of the ShotZoneBasic literals or None.
+    NBA xLegacy/yLegacy are in 0.1ft units centered on rim (y=0 at rim,
+    positive toward halfcourt). The paint is 16ft wide (|x| <= 80), 19ft deep
+    from the baseline (yLegacy 0..190 minus 47.5ft baseline offset already
+    handled in the legacy coords)."""
+    if shot_value == 3:
+        if y_legacy is not None and y_legacy <= 92:
+            return "Left Corner 3" if x_legacy is not None and x_legacy < 0 else "Right Corner 3"
+        return "Above the Break 3"
+    if shot_distance is None:
+        return None
+    if shot_distance <= 4:
+        return "Restricted Area"
+    in_paint_x = x_legacy is not None and abs(x_legacy) <= 80
+    if shot_distance <= 13 and in_paint_x:
+        return "In The Paint (Non-RA)"
+    if shot_distance <= 22:
+        return "Mid-Range"
+    return None
+
+
+_AST_RE = re.compile(r"\(\s*([A-Z][\w'\-\.]*(?:\s+[A-Z][\w'\-\.]*)*)\s+\d+\s+AST\s*\)", re.I)
+_BLK_RE = re.compile(r"BLK\s+([A-Z][\w'\-\.]*(?:\s+[A-Z][\w'\-\.]*)*)\s*\(", re.I)
+
+
+def parse_assister(description: str) -> str | None:
+    if not description:
+        return None
+    m = _AST_RE.search(description)
+    return m.group(1).strip() if m else None
+
+
+def parse_blocker(description: str) -> str | None:
+    if not description:
+        return None
+    m = _BLK_RE.search(description)
+    return m.group(1).strip() if m else None
+
+
 def is_and_one(actions: list[dict], *, action_number: int) -> bool:
     """A made FG by player P on team T immediately followed by a shooting
     foul (subType=='Shooting') against team T's opponent, then a made FT

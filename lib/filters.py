@@ -14,7 +14,7 @@ ShotAction = Literal[
     "jumper","pullup","step-back","fadeaway","turnaround","hook",
     "catch-and-shoot","running",
 ]
-SeasonType = Literal["Regular Season","Playoffs","Play In","All Star"]
+SeasonType = Literal["Regular Season","Playoffs","Play In","All Star","All"]
 ClutchTime = Literal[
     "Last 5 Min","Last 4 Min","Last 3 Min","Last 2 Min",
     "Last 1 Min","Last 30 Sec","Last 10 Sec",
@@ -67,7 +67,7 @@ class FilterDict(BaseModel):
 
     # When
     season: str = "2025-26"
-    season_type: SeasonType = "Regular Season"
+    season_type: SeasonType = "All"
     series: Optional[Literal["current"]] = None
     date_from: Optional[str] = None
     date_to: Optional[str] = None
@@ -114,7 +114,7 @@ def to_video_details_params(f: FilterDict, *, player_id: int, team_id: int,
         "team_id": team_id,
         "opponent_team_id": vs_team_id,
         "season": f.season,
-        "season_type_all_star": f.season_type,
+        "season_type_all_star": f.season_type if f.season_type != "All" else "Regular Season",
     }
     if f.event_type and len(f.event_type) == 1:
         p["context_measure_detailed"] = f.event_type[0]

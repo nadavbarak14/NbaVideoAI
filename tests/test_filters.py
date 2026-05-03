@@ -6,7 +6,7 @@ def test_minimal_dict_validates():
     f = FilterDict.model_validate({"player": "LeBron James"})
     assert f.player == "LeBron James"
     assert f.season == "2025-26"           # default
-    assert f.season_type == "Regular Season"
+    assert f.season_type == "All"
     assert f.limit == 50
     assert f.order == "recency"
 

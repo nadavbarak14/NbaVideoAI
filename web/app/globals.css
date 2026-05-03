@@ -5,11 +5,21 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: oklch(0.135 0.008 70);
+  --color-foreground: oklch(0.945 0.008 80);
+  --color-surface: oklch(0.17 0.008 70);
+  --color-surface-2: oklch(0.205 0.008 70);
+  --color-accent-warm: oklch(0.74 0.165 50);
+  --color-positive: oklch(0.78 0.16 145);
+  --color-negative: oklch(0.68 0.205 25);
+  --color-info: oklch(0.74 0.13 220);
+
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+  --font-serif: var(--font-serif);
+  --font-heading: var(--font-display);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,88 +58,120 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
+:root,
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --radius: 0.5rem;
+
+  /* Warm graphite, basketball-court inspired. Not pure black. */
+  --background: oklch(0.135 0.008 70);
+  --foreground: oklch(0.945 0.008 80);
+  --surface: oklch(0.17 0.008 70);
+  --surface-2: oklch(0.205 0.008 70);
+
+  /* Basketball orange accent — used sparingly for live/active states */
+  --accent-warm: oklch(0.74 0.165 50);
+
+  --positive: oklch(0.78 0.16 145);
+  --negative: oklch(0.68 0.205 25);
+  --info: oklch(0.74 0.13 220);
+
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.94 0.005 80);
+  --primary-foreground: oklch(0.18 0.008 70);
+  --secondary: oklch(0.24 0.008 70);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.235 0.008 70);
+  --muted-foreground: oklch(0.62 0.012 75);
+  --accent: oklch(0.255 0.008 70);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.68 0.205 25);
+  --border: oklch(0.27 0.008 70);
+  --input: oklch(0.27 0.008 70);
+  --ring: oklch(0.74 0.165 50 / 0.55);
+  --chart-1: var(--positive);
+  --chart-2: var(--negative);
+  --chart-3: var(--info);
+  --chart-4: var(--accent-warm);
+  --chart-5: oklch(0.55 0.012 75);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--accent-warm);
+  --sidebar-primary-foreground: oklch(0.14 0.008 70);
+  --sidebar-accent: oklch(0.24 0.008 70);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  }
   body {
     @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
+    background-image:
+      radial-gradient(
+        ellipse at 0% 0%,
+        oklch(0.74 0.165 50 / 0.05),
+        transparent 50%
+      ),
+      radial-gradient(
+        ellipse at 100% 100%,
+        oklch(0.74 0.13 220 / 0.04),
+        transparent 55%
+      ),
+      radial-gradient(
+        oklch(1 0 0 / 0.025) 1px,
+        transparent 1px
+      );
+    background-size: 100% 100%, 100% 100%, 22px 22px;
+    background-attachment: fixed, fixed, fixed;
   }
 }
 
-/* tabular numerals for stat panels */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display), Impact, sans-serif;
+    letter-spacing: -0.005em;
+  }
+  .font-mono {
+    font-family: var(--font-mono), ui-monospace, monospace;
+  }
+  .font-serif {
+    font-family: var(--font-serif), Georgia, serif;
+    font-feature-settings: "onum";
+  }
+  .font-sans {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Subtle court-line accent rule for major dividers */
+  .court-rule {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      var(--accent-warm) 0%,
+      var(--accent-warm) 12%,
+      var(--border) 12.5%,
+      var(--border) 100%
+    );
+  }
+  .court-rule-vertical {
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      var(--accent-warm) 0%,
+      var(--accent-warm) 8%,
+      var(--border) 8.5%,
+      var(--border) 100%
+    );
+  }
 }
