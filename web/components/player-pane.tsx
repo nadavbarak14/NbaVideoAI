@@ -107,7 +107,17 @@ export function PlayerPane({ play }: { play: Play | null }) {
           <h2 className="font-display text-2xl font-extrabold uppercase leading-tight tracking-tight text-foreground">
             {play.description}
           </h2>
-          <DownloadButton play={play} />
+          <div className="flex flex-col items-end gap-2">
+            <DownloadButton play={play} />
+            <a
+              href={play.video_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground hover:text-accent-warm"
+            >
+              Open clip ↗
+            </a>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
           <span>{play.game_date}</span>
