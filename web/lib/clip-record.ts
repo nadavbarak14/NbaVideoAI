@@ -115,7 +115,7 @@ export async function recordClips(
   video.autoplay = true;
   video.controls = false;
   video.playsInline = true;
-  video.referrerPolicy = "no-referrer";
+  video.setAttribute("referrerpolicy", "no-referrer");
 
   const cap = document.createElement("div");
   cap.style.cssText = [

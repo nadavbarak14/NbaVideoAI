@@ -97,7 +97,6 @@ export function PlayerPane({ play }: { play: Play | null }) {
               src={play.video_url}
               autoPlay
               controls
-              referrerPolicy="no-referrer"
               className="h-full w-full"
             />
           </div>
