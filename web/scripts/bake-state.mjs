@@ -7,10 +7,10 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = resolve(here, "..");
 const repoRoot = resolve(webRoot, "..");
-// Prefer the deploy snapshot (committed to git) so Vercel always has something
-// to bake. Fall back to the live current.json for local builds.
+// Prefer the in-tree snapshot (committed to git, lives inside web/ so Vercel
+// uploads it). Fall back to the live current.json for local builds.
 const CANDIDATES = [
-  resolve(repoRoot, "state", "demo.json"),
+  resolve(webRoot, "state-demo.json"),
   resolve(repoRoot, "state", "current.json"),
 ];
 const DST = resolve(webRoot, "app", "api", "state", "state-bundle.json");
