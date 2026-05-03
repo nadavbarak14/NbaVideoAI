@@ -30,6 +30,10 @@ const serif = Source_Serif_4({
 export const metadata: Metadata = {
   title: "NBA Video Search",
   description: "Play-by-play search and pattern analysis for NBA video.",
+  // NBA's Akamai serves placeholder MP4s when the Referer is a non-NBA origin.
+  // Suppress Referer entirely so cross-origin video / image / xhr requests
+  // arrive without one (matching the behavior of the NBA player itself).
+  referrer: "no-referrer",
 };
 
 export default function RootLayout({

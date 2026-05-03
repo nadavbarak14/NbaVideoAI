@@ -104,6 +104,7 @@ function PlaylistRow({
           <img
             src={play.thumb_url}
             alt=""
+            referrerPolicy="no-referrer"
             className="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
             loading="lazy"
           />
